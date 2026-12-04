@@ -1,0 +1,6 @@
+name = "formel-schola"
+main = "workers/schola.js"
+compatibility_date = "2025-01-01"
+
+# The font is imported as a binary module.
+rules = [{ type = "Data", globs = ["**/*.otf", "**/*.ttf"], fallthrough = false }]

@@ -1,0 +1,61 @@
+{
+  "source": "https://cdn.jsdelivr.net/gh/manuel-rhdt/formel@49283b924cef3daae2680585a909001dc3321988/web/fonts",
+  "fonts": [
+    {
+      "key": "newcm",
+      "worker": "formel-render",
+      "file": "newcomputermodern-math.otf",
+      "name": "New Computer Modern Math",
+      "sha256": "2ea09ebc9167b1e1a66f31390dc917f2d4004ecfca72d51b28010e4ad6becd95"
+    },
+    {
+      "key": "stix",
+      "worker": "formel-stix",
+      "file": "stixtwo-math.otf",
+      "name": "STIX Two Math",
+      "sha256": "3a5f3f26f40d5698b3c62dd085d48d6663696a3f80825aab8b553d5097518e8c"
+    },
+    {
+      "key": "noto",
+      "worker": "formel-noto",
+      "file": "notosans-math.ttf",
+      "name": "Noto Sans Math",
+      "sha256": "7283c396e9b22699bb542d9631030dc804a7e5b954f193d8f8f5b5f1162fbc61"
+    },
+    {
+      "key": "fira",
+      "worker": "formel-fira",
+      "file": "firamath-regular.otf",
+      "name": "Fira Math",
+      "sha256": "2028cbd3dd4d8c0cf1608520eb4759956a83a67931d7b6d8e7c313520186e35b"
+    },
+    {
+      "key": "pagella",
+      "worker": "formel-pagella",
+      "file": "texgyrepagella-math.otf",
+      "name": "TeX Gyre Pagella Math",
+      "sha256": "1f9e010f60e947d0e925910009b2ea85ad54edc7cefb106f8cdefb9ffd1d5f2f"
+    },
+    {
+      "key": "termes",
+      "worker": "formel-termes",
+      "file": "texgyretermes-math.otf",
+      "name": "TeX Gyre Termes Math",
+      "sha256": "e5ce42b4fe826b7ea4c0874359decf0b294439355c511a4794107a9924e2cd5a"
+    },
+    {
+      "key": "schola",
+      "worker": "formel-schola",
+      "file": "texgyreschola-math.otf",
+      "name": "TeX Gyre Schola Math",
+      "sha256": "fa33e0bc72f97c32ac1e943ea6a5a5a56c956ba54eb40e8904045800dae32304"
+    },
+    {
+      "key": "bonum",
+      "worker": "formel-bonum",
+      "file": "texgyrebonum-math.otf",
+      "name": "TeX Gyre Bonum Math",
+      "sha256": "d7b4245e4ec359940da7c9ddb982e49737455eaa29dafb809743cc1a58053147"
+    }
+  ]
+}

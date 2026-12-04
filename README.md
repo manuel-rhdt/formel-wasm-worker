@@ -1,11 +1,11 @@
 # formel-wasm-worker
 
-A Cloudflare Worker that renders LaTeX to a standalone SVG with [formel](https://github.com/manuel-rhdt/formel),
-using New Computer Modern Math, which is bundled. Prototype.
+Cloudflare Workers that render LaTeX to SVG with [formel](https://github.com/manuel-rhdt/formel).
+One worker per math font, so the bundle holds exactly one face. Prototype.
 
-    npm install
-    npm run dev          # http://localhost:8787
-    npm run deploy       # needs `wrangler login`
+    npm install          # also fetches the fonts (see below)
+    npm run dev          # http://localhost:8787, New Computer Modern Math
+    npm run deploy       # all of them: needs `wrangler login`
 
     GET /?tex=\frac{a}{b}      ->  image/svg+xml
     GET /?tex=D&inline=1       ->  image/svg+xml sized for a text line
@@ -14,18 +14,57 @@ using New Computer Modern Math, which is bundled. Prototype.
 `\displaystyle`, `\textcolor{red}{x}`. Without `\displaystyle` the formula is set in inline style.
 `inline=1` returns the formula's box only (no margin, `currentColor`, its own `vertical-align`),
 which is what an inline formula in a page needs; the default is the standalone image with a margin.
-Errors are plain text: 400 missing `tex`, 413 too long or an SVG over 512 KiB, 422 LaTeX error. The SVG is drawn in black, so a
-formula meant for a dark page needs a colour in the LaTeX.
+Errors are plain text: 400 missing `tex`, 413 too long or an SVG over 512 KiB, 422 LaTeX error.
+The SVG is drawn in black, so a formula meant for a dark page needs a colour in the LaTeX.
 
-The wasm comes from the published [`@manuel-rhdt/formel-wasm`](https://www.npmjs.com/package/@manuel-rhdt/formel-wasm)
-package (pinned in `package.json`), imported as a precompiled module and instantiated once per isolate with
-`initSync`. The renderer, which parses the font, is also built once per isolate. Responses go into the Cache API
-under a normalised key and are sent `immutable`.
+Each response carries `x-formel-font` with the face the worker serves.
 
-Not done yet: rate limiting, a CPU or nesting cap for hostile input, PNG output, other fonts, and
-measurements on Cloudflare itself. To serve it from your own hostname, add a `routes` entry to `wrangler.toml`.
+## The workers
+
+| key | worker | font |
+| --- | --- | --- |
+| `newcm` | `formel-render` | New Computer Modern Math |
+| `stix` | `formel-stix` | STIX Two Math |
+| `noto` | `formel-noto` | Noto Sans Math |
+| `fira` | `formel-fira` | Fira Math |
+| `pagella` | `formel-pagella` | TeX Gyre Pagella Math |
+| `termes` | `formel-termes` | TeX Gyre Termes Math |
+| `schola` | `formel-schola` | TeX Gyre Schola Math |
+| `bonum` | `formel-bonum` | TeX Gyre Bonum Math |
+
+`src/core.js` is the whole request path; `workers/<key>.js` is three lines that hand it one
+font; `wrangler.toml` and `wrangler.<key>.toml` give each worker its name and entry point.
+
+## Fonts are not in the repository
+
+`fonts/fonts.json` pins the commit of the formel repository the fonts come from and the sha256
+of each file. `scripts/fetch-fonts.mjs` downloads them into `fonts/`, which is gitignored:
+
+    node scripts/fetch-fonts.mjs            # all of them, skipping files that already match
+    node scripts/fetch-fonts.mjs stix fira  # just those
+
+It runs from `postinstall`, so `npm install` and a CI build both get the fonts without an extra
+step, and it fails loudly on a hash mismatch — a changed upstream font would otherwise change
+every formula silently.
+
+## Deploying
+
+Locally, one at a time: `npm run deploy:stix`. From Git, each worker is its own Workers Builds
+entry on this repository, so that a push rebuilds only what it touched:
+
+| setting | value |
+| --- | --- |
+| deploy command | `npx wrangler deploy -c wrangler.<key>.toml` (`npx wrangler deploy` for `newcm`) |
+| build watch paths | `src/**`, `workers/**`, `scripts/**`, `fonts/fonts.json`, `wrangler*.toml` |
+
+The build command can stay empty: the font fetch happens in `postinstall`.
 
 ## Licence
 
-The code is MIT (see `LICENSE`). `fonts/newcomputermodern-math.otf` is New Computer Modern Math,
-© 2019-2026 Antonis Tsolomitis, under the GUST Font License (`fonts/GUST-FONT-LICENSE.txt`).
+The code is MIT (see `LICENSE`). The bundled fonts are not in this repository; they are downloaded
+from [formel](https://github.com/manuel-rhdt/formel)'s `web/fonts`. New Computer Modern Math is
+© 2019-2026 Antonis Tsolomitis under the GUST Font License (`fonts/GUST-FONT-LICENSE.txt`); the TeX
+Gyre faces are GUST-licensed too, the rest are under the SIL Open Font License.
+
+Not done yet: rate limiting, a CPU or nesting cap for hostile input, PNG output, and measurements
+on Cloudflare itself. To serve a worker from your own hostname, add a `routes` entry to its config.

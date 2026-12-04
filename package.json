@@ -4,9 +4,23 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "dev": "node scripts/fetch-fonts.mjs && wrangler dev",
+    "deploy": "node scripts/fetch-fonts.mjs && wrangler deploy",
+    "deploy:newcm": "node scripts/fetch-fonts.mjs newcm && wrangler deploy",
+    "deploy:stix": "node scripts/fetch-fonts.mjs stix && wrangler deploy -c wrangler.stix.toml",
+    "deploy:noto": "node scripts/fetch-fonts.mjs noto && wrangler deploy -c wrangler.noto.toml",
+    "deploy:fira": "node scripts/fetch-fonts.mjs fira && wrangler deploy -c wrangler.fira.toml",
+    "deploy:pagella": "node scripts/fetch-fonts.mjs pagella && wrangler deploy -c wrangler.pagella.toml",
+    "deploy:termes": "node scripts/fetch-fonts.mjs termes && wrangler deploy -c wrangler.termes.toml",
+    "deploy:schola": "node scripts/fetch-fonts.mjs schola && wrangler deploy -c wrangler.schola.toml",
+    "deploy:bonum": "node scripts/fetch-fonts.mjs bonum && wrangler deploy -c wrangler.bonum.toml",
+    "postinstall": "node scripts/fetch-fonts.mjs"
   },
-  "dependencies": { "@manuel-rhdt/formel-wasm": "0.4.1" },
-  "devDependencies": { "wrangler": "^4" }
+  "dependencies": {
+    "@manuel-rhdt/formel-wasm": "0.4.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
 }
