@@ -8,10 +8,13 @@ using New Computer Modern Math, which is bundled. Prototype.
     npm run deploy       # needs `wrangler login`
 
     GET /?tex=\frac{a}{b}      ->  image/svg+xml
+    GET /?tex=D&inline=1       ->  image/svg+xml sized for a text line
 
 `tex` is required and limited to 2000 characters. Style and colour go in the LaTeX itself:
 `\displaystyle`, `\textcolor{red}{x}`. Without `\displaystyle` the formula is set in inline style.
-Errors are plain text: 400 missing `tex`, 413 too long, 422 LaTeX error. The SVG is drawn in black, so a
+`inline=1` returns the formula's box only (no margin, `currentColor`, its own `vertical-align`),
+which is what an inline formula in a page needs; the default is the standalone image with a margin.
+Errors are plain text: 400 missing `tex`, 413 too long or an SVG over 512 KiB, 422 LaTeX error. The SVG is drawn in black, so a
 formula meant for a dark page needs a colour in the LaTeX.
 
 The wasm comes from the published [`@manuel-rhdt/formel-wasm`](https://www.npmjs.com/package/@manuel-rhdt/formel-wasm)

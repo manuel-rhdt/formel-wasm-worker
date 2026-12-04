@@ -5,6 +5,7 @@ import fontBytes from "../fonts/newcomputermodern-math.otf";
 import { initSync, MathRenderer } from "@manuel-rhdt/formel-wasm";
 
 const MAX_TEX = 2000;
+const MAX_SVG_BYTES = 512 * 1024;
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
 
 // Instantiated once per isolate, not per request.
@@ -22,8 +23,12 @@ export default {
     if (!tex) return error(400, "Missing ?tex=");
     if (tex.length > MAX_TEX) return error(413, `LaTeX is limited to ${MAX_TEX} characters`);
 
+    // `inline=1` returns the box-sized SVG that sits on a text baseline (it carries
+    // its own `vertical-align`); the default is the standalone image SVG.
+    const inline = ["1", "true"].includes(url.searchParams.get("inline") ?? "");
+
     // Normalised key, so equivalent URLs share one entry.
-    const key = new Request(`${url.origin}/?tex=${encodeURIComponent(tex)}`);
+    const key = new Request(`${url.origin}/?tex=${encodeURIComponent(tex)}${inline ? "&inline=1" : ""}`);
     const cache = caches.default;
     const hit = await cache.match(key);
     if (hit) return hit;
@@ -31,13 +36,19 @@ export default {
     let svg;
     try {
       const r = renderer.render_latex(tex, false);
-      svg = r.svg;
+      svg = inline ? r.inline_svg : r.svg;
       r.free();
     } catch (e) {
       return error(422, String(e?.message ?? e));
     }
 
-    const response = new Response(svg, {
+    // A short input can still expand into a huge SVG, so cap what goes out.
+    const body = new TextEncoder().encode(svg);
+    if (body.byteLength > MAX_SVG_BYTES) {
+      return error(413, `Rendered SVG exceeds ${MAX_SVG_BYTES / 1024} KiB`);
+    }
+
+    const response = new Response(body, {
       headers: {
         "content-type": "image/svg+xml; charset=utf-8",
         "cache-control": CACHE_CONTROL,
