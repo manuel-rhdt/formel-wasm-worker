@@ -38,7 +38,8 @@ which is [Workers Cache](https://developers.cloudflare.com/workers/cache/): Clou
   every data centre consults, and simultaneous misses collapse into one worker invocation.
 - Measured: `MISS` 0.24 s, `HIT` 0.03 s; a tail showed three requests to one fresh URL producing one
   invocation.
-- Only `GET`/`HEAD` are cached, and error responses (422 on unparsable LaTeX) bypass.
+- Only `GET`/`HEAD` are cached; a 422 on unparsable LaTeX is cached too — an unparseable formula
+  stays unparseable for the life of a build, and the version key retires it on the next deploy.
 
 ## The workers
 

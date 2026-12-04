@@ -23,6 +23,10 @@ const error = (status, message) =>
     headers: {
       "content-type": "text/plain; charset=utf-8",
       "access-control-allow-origin": "*",
+      // Errors are a deterministic function of the URL for a given build: an
+      // unparsable formula stays unparsable until the engine or the font moves,
+      // and that is exactly when the version-keyed cache starts over.
+      "cache-control": CACHE_CONTROL,
     },
   });
 
