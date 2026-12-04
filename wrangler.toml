@@ -1,0 +1,9 @@
+name = "formel-render"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# The font is imported as a binary module.
+rules = [{ type = "Data", globs = ["**/*.otf"], fallthrough = false }]
+
+# Custom domain, once the zone is on Cloudflare:
+# routes = [{ pattern = "math.example.com", custom_domain = true }]

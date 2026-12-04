@@ -1,0 +1,12 @@
+{
+  "name": "formel-wasm-worker",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": { "@manuel-rhdt/formel-wasm": "0.4.1" },
+  "devDependencies": { "wrangler": "^4" }
+}
