@@ -11,6 +11,15 @@ import wasmModule from "@manuel-rhdt/formel-wasm/formel_wasm_bg.wasm";
 import { initSync, MathRenderer } from "@manuel-rhdt/formel-wasm";
 
 const MAX_TEX = 2000;
+// Bounds on the shape of the input, not just its length. Each nesting level costs
+// one command, so a command count caps how deep an input can nest at all; the
+// root commands are separated out because their layout is superlinear in depth
+// (measured: \binom at 80 levels 420 ms, \tbinom 461 ms, \dbinom 78 ms at 20,
+// against \frac 6 ms at 80).
+const MAX_COMMANDS = 150;
+const MAX_ROOTS = 10;
+const ROOT_COMMAND = /\\(?:sqrt|[dt]?binom)\b/g;
+const COMMAND = /\\[a-zA-Z]+|\\./gs;
 const MAX_SVG_BYTES = 512 * 1024;
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
 
@@ -45,6 +54,17 @@ export function createWorker(fontBytes, fontName) {
       if (!tex) return error(400, "Missing ?tex=");
       if (tex.length > MAX_TEX) {
         return error(413, `LaTeX is limited to ${MAX_TEX} characters`);
+      }
+      const commands = tex.match(COMMAND)?.length ?? 0;
+      if (commands > MAX_COMMANDS) {
+        return error(422, `LaTeX is limited to ${MAX_COMMANDS} commands (found ${commands})`);
+      }
+      const roots = tex.match(ROOT_COMMAND)?.length ?? 0;
+      if (roots > MAX_ROOTS) {
+        return error(
+          422,
+          `LaTeX is limited to ${MAX_ROOTS} root commands, \\sqrt and \\binom (found ${roots})`,
+        );
       }
 
       // `inline=1` returns the box-sized SVG that sits on a text baseline (it

@@ -19,6 +19,26 @@ The SVG is drawn in black, so a formula meant for a dark page needs a colour in 
 
 Each response carries `x-formel-font` with the face the worker serves.
 
+## Limits
+
+A formula is bounded three ways, all checked before the renderer runs and all answered with a plain
+text error:
+
+| limit | value | measured reason |
+| --- | --- | --- |
+| `tex` length | 2000 chars | — |
+| commands | 150 | each nesting level costs one command |
+| root commands (`\sqrt`, `\binom`, `\dbinom`, `\tbinom`) | 10 | their layout is superlinear in depth |
+
+The root commands are the only shape that costs real CPU: nested 80 deep, `\binom` takes 420 ms and
+`\tbinom` 461 ms (`\dbinom` is already at 78 ms by 20), while `\frac`, `\dfrac`, `\cfrac` and
+`\genfrac` stay linear — 6 ms at 80 levels. `\sqrt` is in between: 113 ms at 250. Ten is comfortably
+above real use: the largest of the 1832 formulas in the thesis source is 580 characters and 54
+commands, with one radical.
+
+`MAX_TEX` bounds the input and `MAX_SVG_BYTES` (512 KiB) bounds the output, but the output cap can
+only fire *after* a render, so the command and root caps are what bound the work.
+
 ## Caching
 
 Every config has
