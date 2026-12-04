@@ -47,14 +47,6 @@ export function createWorker(fontBytes, fontName) {
       // carries its own `vertical-align`); the default is the standalone image.
       const inline = ["1", "true"].includes(url.searchParams.get("inline") ?? "");
 
-      // Normalised key, so equivalent URLs share one entry.
-      const key = new Request(
-        `${url.origin}/?tex=${encodeURIComponent(tex)}${inline ? "&inline=1" : ""}`,
-      );
-      const cache = caches.default;
-      const hit = await cache.match(key);
-      if (hit) return hit;
-
       let svg;
       try {
         const r = renderer.render_latex(tex, false);
@@ -70,7 +62,11 @@ export function createWorker(fontBytes, fontName) {
         return error(413, `Rendered SVG exceeds ${MAX_SVG_BYTES / 1024} KiB`);
       }
 
-      const response = new Response(body, {
+      // Cloudflare caches this before the Worker ever runs (see `[cache]` in the
+      // Wrangler config), so there is no cache bookkeeping here: the headers are
+      // the whole contract. Immutable is safe because the cache key includes the
+      // Worker version, so a new deploy starts from a cold cache.
+      return new Response(body, {
         headers: {
           "content-type": "image/svg+xml; charset=utf-8",
           "cache-control": CACHE_CONTROL,
@@ -79,8 +75,6 @@ export function createWorker(fontBytes, fontName) {
           "x-formel-font": fontName,
         },
       });
-      ctx.waitUntil(cache.put(key, response.clone()));
-      return response;
     },
   };
 }

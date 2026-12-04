@@ -19,6 +19,27 @@ The SVG is drawn in black, so a formula meant for a dark page needs a colour in 
 
 Each response carries `x-formel-font` with the face the worker serves.
 
+## Caching
+
+Every config has
+
+```toml
+[cache]
+enabled = true
+```
+
+which is [Workers Cache](https://developers.cloudflare.com/workers/cache/): Cloudflare answers a hit
+**before the worker runs**, so a cached formula costs a request and no CPU. There is no cache code in
+`src/core.js` — the `Cache-Control: public, max-age=31536000, immutable` header is the entire contract.
+
+- The cache key includes the **worker version**, so a deploy starts cold. That is the behaviour we
+  want: a new formel release or a refetched font changes every render, and nothing stale survives.
+- It is **tiered by default**: the first request for a formula anywhere populates an upper tier that
+  every data centre consults, and simultaneous misses collapse into one worker invocation.
+- Measured: `MISS` 0.24 s, `HIT` 0.03 s; a tail showed three requests to one fresh URL producing one
+  invocation.
+- Only `GET`/`HEAD` are cached, and error responses (422 on unparsable LaTeX) bypass.
+
 ## The workers
 
 | key | worker | font |
