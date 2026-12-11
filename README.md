@@ -73,6 +73,7 @@ which is [Workers Cache](https://developers.cloudflare.com/workers/cache/): Clou
 | `termes` | `formel-termes` | TeX Gyre Termes Math |
 | `schola` | `formel-schola` | TeX Gyre Schola Math |
 | `bonum` | `formel-bonum` | TeX Gyre Bonum Math |
+| `concrete` | `formel-concrete` | Concrete Math |
 
 `src/core.js` is the whole request path; `workers/<key>.js` is three lines that hand it one
 font; `wrangler.toml` and `wrangler.<key>.toml` give each worker its name and entry point.
@@ -80,7 +81,10 @@ font; `wrangler.toml` and `wrangler.<key>.toml` give each worker its name and en
 ## Fonts are not in the repository
 
 `fonts/fonts.json` pins the commit of the formel repository the fonts come from and the sha256
-of each file. `scripts/fetch-fonts.mjs` downloads them into `fonts/`, which is gitignored:
+of each file. An entry may carry its own `source` instead, which is how Concrete Math is fetched
+from CTAN (`fonts/concmath-otf`, Daniel Flipo's OpenType conversion of the concmath fonts, OFL):
+the bytes come from someone else's archive, the sha256 is still ours. `scripts/fetch-fonts.mjs`
+downloads them into `fonts/`, which is gitignored:
 
     node scripts/fetch-fonts.mjs            # all of them, skipping files that already match
     node scripts/fetch-fonts.mjs stix fira  # just those
