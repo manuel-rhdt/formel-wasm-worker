@@ -15,6 +15,7 @@
     "deploy:termes": "node scripts/fetch-fonts.mjs termes && wrangler deploy -c wrangler.termes.toml",
     "deploy:schola": "node scripts/fetch-fonts.mjs schola && wrangler deploy -c wrangler.schola.toml",
     "deploy:bonum": "node scripts/fetch-fonts.mjs bonum && wrangler deploy -c wrangler.bonum.toml",
+    "deploy:concrete": "node scripts/fetch-fonts.mjs concrete && wrangler deploy -c wrangler.concrete.toml",
     "postinstall": "node scripts/fetch-fonts.mjs"
   },
   "dependencies": {

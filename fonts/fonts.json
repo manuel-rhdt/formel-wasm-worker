@@ -56,6 +56,14 @@
       "file": "texgyrebonum-math.otf",
       "name": "TeX Gyre Bonum Math",
       "sha256": "d7b4245e4ec359940da7c9ddb982e49737455eaa29dafb809743cc1a58053147"
+    },
+    {
+      "key": "concrete",
+      "worker": "formel-concrete",
+      "file": "concrete-math.otf",
+      "name": "Concrete Math",
+      "source": "https://mirrors.ctan.org/fonts/concmath-otf",
+      "sha256": "8a69763526550e238b4e5de71347b86e1a58cef814e89172f7c1cb46d0fa69dd"
     }
   ]
 }

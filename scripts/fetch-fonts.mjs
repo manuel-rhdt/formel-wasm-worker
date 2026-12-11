@@ -44,7 +44,7 @@ await Promise.all(
       console.warn(`stale    ${font.file} (hash ${have.slice(0, 12)}), refetching`);
     }
 
-    const url = `${manifest.source}/${font.file}`;
+    const url = `${font.source ?? manifest.source}/${font.file}`;
     const res = await fetch(url);
     if (!res.ok) {
       console.error(`FAILED   ${font.file}: ${res.status} from ${url}`);
